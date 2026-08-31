@@ -1,19 +1,14 @@
 {
-  "name": "إدارة العمارات – مياه + صيانة",
+  "name": "نظام إدارة مياه العمارات",
   "short_name": "إدارة العمارات",
-  "description": "نظام متكامل لإدارة مصاريف المياه والصيانة في العمارات السكنية",
+  "description": "نظام متكامل لإدارة حسابات المياه والصيانة للعمارات السكنية",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#050816",
-  "theme_color": "#1a2340",
-  "dir": "rtl",
+  "theme_color": "#eaf0fb",
+  "orientation": "any",
   "lang": "ar",
-  "categories": [
-    "utilities",
-    "productivity"
-  ],
+  "dir": "rtl",
   "icons": [
     {
       "src": "icon-192.png",
@@ -28,17 +23,6 @@
       "purpose": "any maskable"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "الحسابات المجمعة",
-      "short_name": "المجمعة",
-      "url": "./index.html#combined",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    }
-  ]
+  "scope": "./",
+  "id": "./index.html"
 }

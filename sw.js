@@ -1,82 +1,65 @@
-/* ============================================================
-   Service Worker — إدارة العمارات
-   v1.0.0 — يجب تغيير CACHE_VERSION عند كل تحديث للتطبيق
-   ============================================================ */
-const CACHE_VERSION = 'v1.1.0';
-const CACHE_NAME    = `edarat-cache-${CACHE_VERSION}`;
+/*
+ * Project: Tower Maintenance System
+ * File: sw.js
+ * Version: v3.2.0
+ * Responsibility: PWA offline support for the self-contained application.
+ */
 
-/* الملفات الأساسية التي تُخزَّن فور التثبيت */
-const PRECACHE_URLS = [
+const CACHE_NAME = 'tower-maint-v3.2';
+const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './manifest.json'
 ];
 
-/* النطاقات الخارجية التي يجب أن تمر عبر الشبكة دائماً */
-const NETWORK_ONLY_ORIGINS = [
-  'script.google.com',
-  'script.googleusercontent.com',
-  'googleapis.com',
-];
-
-/* ─── Install ─────────────────────────────────────────────── */
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())   /* تفعيل SW الجديد فوراً */
+      .then(cache => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-/* ─── Activate ────────────────────────────────────────────── */
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(k => k.startsWith('edarat-cache-') && k !== CACHE_NAME)
-          .map(k => caches.delete(k))   /* حذف الكاشات القديمة */
-      )
-    ).then(() => self.clients.claim()) /* التحكم في جميع التبويبات فوراً */
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+    )).then(() => self.clients.claim())
   );
 });
 
-/* ─── Fetch ───────────────────────────────────────────────── */
 self.addEventListener('fetch', event => {
-  const { request } = event;
-  const url = new URL(request.url);
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  /* تجاهل طلبات غير GET */
-  if (request.method !== 'GET') return;
-
-  /* طلبات خارجية (Google Sheets وغيرها) → شبكة فقط */
-  if (NETWORK_ONLY_ORIGINS.some(o => url.hostname.includes(o))) {
-    event.respondWith(fetch(request));
-    return;
-  }
-
-  /* طلبات chrome-extension أو غير http → تجاهل */
-  if (!url.protocol.startsWith('http')) return;
-
-  /* استراتيجية: Network First → Cache Fallback
-     مناسبة لتطبيق يحتاج آخر نسخة وعنده fallback offline */
   event.respondWith(
-    fetch(request)
-      .then(networkResponse => {
-        /* نسخة ناجحة من الشبكة → حدّث الكاش */
-        if (networkResponse && networkResponse.status === 200) {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, cloned));
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+      return fetch(event.request).then(response => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
-        return networkResponse;
-      })
-      .catch(() =>
-        /* الشبكة فشلت → ارجع للكاش */
-        caches.match(request).then(cached =>
-          cached || caches.match('./index.html') /* fallback للصفحة الرئيسية */
-        )
-      )
+        return response;
+      }).catch(() => {
+        if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
+          return caches.match('./index.html');
+        }
+        return new Response('Offline', { status: 503 });
+      });
+    })
   );
+});
+
+self.addEventListener('sync', event => {
+  if (event.tag !== 'push-queue') return;
+  event.waitUntil(
+    self.clients.matchAll().then(clients => {
+      clients.forEach(client => client.postMessage({ type: 'SYNC_NOW' }));
+    })
+  );
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
