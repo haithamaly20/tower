@@ -346,7 +346,7 @@ span.bt{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ====== Mobile light snapshots ====== */
-.snapshot-light{background:#ffffff!important;color:#172033!important;border:1px solid #e5e7eb!important;box-shadow:0 6px 20px rgba(15,23,42,.08)!important;font-family:Arial,Tahoma,'Noto Sans Arabic',sans-serif!important;direction:rtl}.snapshot-light *{font-family:Arial,Tahoma,'Noto Sans Arabic',sans-serif!important;letter-spacing:normal!important;word-spacing:normal!important}
+.snapshot-light{background:#ffffff!important;color:#172033!important;border:1px solid #e5e7eb!important;box-shadow:0 6px 20px rgba(15,23,42,.08)!important;font-family:Cairo,Tahoma,Arial,sans-serif!important;direction:rtl;unicode-bidi:plaintext}.snapshot-light *{font-family:Cairo,Tahoma,Arial,sans-serif!important;letter-spacing:normal!important;word-spacing:normal!important;unicode-bidi:plaintext}
 .snapshot-light .apt-card-h,.snapshot-light .apt-card-foot{border-color:#e5e7eb!important}
 .snapshot-light .comb-seg{background:#f7f9fc!important;border:1px solid #e5e7eb!important}
 .snapshot-light .comb-seg strong,.snapshot-light .comb-seg-b strong{color:#172033!important}
@@ -493,6 +493,7 @@ span.bt{display:none}
   <div id="snap-fab-menu">
     <button class="snap-fab-item" onclick="SnapFab.allCards()"><span class="snap-fab-icon" style="background:linear-gradient(135deg,var(--water),#0ea5e9)"><i class="fas fa-images"></i></span>تصدير كل البطاقات — PNG</button>
     <button class="snap-fab-item" onclick="SnapFab.currentPage()"><span class="snap-fab-icon" style="background:linear-gradient(135deg,var(--warn),#818cf8)"><i class="fas fa-camera"></i></span>صورة الصفحة الحالية</button>
+    <button class="snap-fab-item" onclick="SnapFab.maintenanceExpenses()"><span class="snap-fab-icon" style="background:linear-gradient(135deg,var(--warn),#f59e0b)"><i class="fas fa-screwdriver-wrench"></i></span>كشف مصروفات الصيانة</button>
   </div>
   <button id="snap-fab-btn" onclick="SnapFab.toggle()" title="تصدير البطاقات كصور"><i class="fas fa-camera" id="snap-fab-icon"></i></button>
 </div>
@@ -551,6 +552,21 @@ const Theme = {
 };
 
 // ====== U (أدوات مساعدة) ======
+// Arabic screenshot font readiness helper. Kept local to index.html because the app is deployed as a single-page bundle.
+async function waitArabicFonts(){
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    if(document.fonts && document.fonts.load){
+      await Promise.all([
+        document.fonts.load('700 16px Cairo'),
+        document.fonts.load('900 20px Cairo'),
+        document.fonts.load('400 16px Cairo')
+      ]);
+    }
+  }catch(e){ console.warn('Arabic font readiness check:', e); }
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+}
+
 const U = {
   fmt(n){ const d=DB.get(); return Number(n).toFixed(2)+' '+(d?d.meta.currency:'جنيه'); },
   num(n,d){ return Number(n).toLocaleString('ar-EG',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); },
@@ -2524,7 +2540,7 @@ const SnapFab = {
         if(!blob){U.toast('تعذّر إنشاء الصورة','err');return;}
         const u=URL.createObjectURL(blob);
         const name=(bname+'_مصروفات_الصيانة_'+per).replace(/[\\/:*?"<>|]+/g,'_')+'.png';
-        App.mo('بيان مصروفات الصيانة','<div dir="rtl" style="text-align:center;background:#f3f4f6;padding:10px;border-radius:12px"><img src="'+u+'" alt="بيان مصروفات الصيانة" style="display:block;max-width:100%;height:auto;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.12)"></div>', '<a class="btn btn-p" download="'+U.esc(name)+'" href="'+u+'"><i class="fas fa-download"></i> تحميل الصورة PNG</a><button class="btn" onclick="App.closeMo()">إغلاق</button>');
+        App.mo('بيان مصروفات الصيانة','<div dir="rtl" style="text-align:center;background:#f3f4f6;padding:10px;border-radius:12px"><img src="'+u+'" alt="بيان مصروفات الصيانة" style="display:block;max-width:100%;height:auto;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.12)"></div>', '<a class="btn btn-p" download="'+U.esc(name)+'" href="'+u+'"><i class="fas fa-download"></i> تحميل الصورة PNG</a><button class="btn" onclick="URL.revokeObjectURL(\''+u+'\');App.closeMo()">إغلاق</button>');
         U.toast('تم إنشاء صورة بيان مصروفات الصيانة','ok');
       },'image/png');
     }catch(e){ console.warn(e); U.toast('حدث خطأ أثناء تصوير مصروفات الصيانة','err'); }
