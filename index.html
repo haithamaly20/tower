@@ -359,6 +359,48 @@ span.bt{display:none}
 .snapshot-report{width:min(100%,900px);background:#fff;color:#172033;padding:22px;border-radius:16px;border:1px solid #e5e7eb;font-family:Arial,Tahoma,'Noto Sans Arabic',sans-serif;direction:rtl}
 .snapshot-report h2{margin:0 0 6px;text-align:center;font-size:20px}.snapshot-report p{margin:0 0 16px;text-align:center;color:#64748b;font-size:12px}
 .snapshot-report table{width:100%;border-collapse:collapse;font-size:12px}.snapshot-report th,.snapshot-report td{border:1px solid #e5e7eb;padding:8px 6px;text-align:center}.snapshot-report th{background:#f8fafc;font-weight:800}.snapshot-report .shared{line-height:1.7}.snapshot-report .total{font-weight:900;background:#f8fafc}
+
+/* ====== Responsive Apartment Statement ====== */
+.statement-shell{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;direction:ltr;min-height:calc(100vh - 118px)}
+.statement-main,.statement-apartments{direction:rtl;background:var(--glass);border:1px solid var(--border);border-radius:22px;box-shadow:0 12px 34px var(--shadow-c);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);min-width:0}
+.statement-main{padding:18px;overflow:hidden}
+.statement-apartments{padding:16px;display:flex;flex-direction:column;max-height:calc(100vh - 130px);position:sticky;top:12px}
+.statement-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 4px 16px;border-bottom:1px solid var(--border)}
+.statement-kicker{display:inline-flex;align-items:center;gap:7px;color:var(--water);font-size:.72rem;font-weight:800;margin-bottom:4px}
+.statement-head h2{font-size:1.2rem;font-weight:900;margin:0 0 3px;color:var(--fg)}
+.statement-head p{font-size:.75rem;color:var(--muted);margin:0}
+.statement-head-actions{display:flex;gap:7px;flex-shrink:0}
+.statement-tabs{display:flex;gap:4px;margin:14px 0 16px;background:rgba(100,116,139,.07);border:1px solid var(--border);border-radius:13px;padding:4px;overflow:auto}
+.statement-tab{border:0;background:transparent;color:var(--muted);font-family:var(--font);font-size:.78rem;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:var(--tr)}
+.statement-tab:hover{color:var(--fg);background:rgba(100,116,139,.08)}
+.statement-tab.active{background:var(--panel-soft);color:var(--water);box-shadow:0 4px 12px var(--shadow-c)}
+.statement-side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.statement-side-head h3{font-size:.95rem;font-weight:900;margin:0}.statement-side-head span{font-size:.68rem;color:var(--muted)}
+.statement-side-head>i{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--water-d);color:var(--water);font-size:1rem}
+.statement-search{position:relative;margin-bottom:10px}.statement-search i{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:1}.statement-search input{padding-right:36px!important;width:100%;height:42px;border-radius:12px}
+.statement-apt-list{overflow:auto;flex:1;min-height:120px;padding:2px}
+.statement-apt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid transparent;border-radius:13px;cursor:pointer;transition:var(--tr);margin-bottom:5px}
+.statement-apt:hover{background:rgba(79,103,238,.06);border-color:var(--border)}
+.statement-apt.active{background:var(--water-d);border-color:color-mix(in srgb,var(--water) 32%,transparent)}
+.statement-apt-info{min-width:0}.statement-apt-info strong{display:block;font-size:.82rem}.statement-apt-info small{display:block;font-size:.65rem;color:var(--muted);margin-top:2px}
+.statement-apt-balance{text-align:left;white-space:nowrap}.statement-apt-balance strong{font-size:.78rem;display:block}.statement-apt-balance small{font-size:.62rem;color:var(--muted)}
+.statement-balance-danger{color:var(--err)!important}.statement-balance-ok{color:var(--ok)!important}
+.statement-refresh{width:100%;justify-content:center;margin-top:10px;min-height:44px}.statement-updated{text-align:center;color:var(--muted);font-size:.62rem;padding-top:8px}
+.statement-empty{padding:50px 20px;text-align:center;color:var(--muted)}.statement-empty i{font-size:2.4rem;opacity:.3;margin-bottom:12px;display:block}.statement-empty p{font-size:.8rem}
+.st-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.st-card{background:var(--panel-soft);border:1px solid var(--border);border-radius:16px;padding:15px;min-width:0}.st-card.danger{border-color:color-mix(in srgb,var(--err) 32%,var(--border))}.st-card.success{border-color:color-mix(in srgb,var(--ok) 30%,var(--border))}
+.st-card .label{font-size:.67rem;color:var(--muted);display:block;margin-bottom:6px}.st-card .value{font-size:1.18rem;font-weight:900;display:block}.st-card .hint{font-size:.62rem;color:var(--muted);display:block;margin-top:3px}
+.st-card.danger .value{color:var(--err)}.st-card.success .value{color:var(--ok)}
+.st-section{background:var(--panel-soft);border:1px solid var(--border);border-radius:16px;margin-bottom:14px;overflow:hidden}.st-section-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border)}.st-section-head h3{font-size:.86rem;font-weight:900;margin:0}.st-section-head span{font-size:.65rem;color:var(--muted)}
+.st-current-table{width:100%;border-collapse:collapse;min-width:560px}.st-current-table th,.st-current-table td{padding:10px 11px;border-bottom:1px solid var(--border);font-size:.72rem;text-align:right}.st-current-table th{font-weight:800;color:var(--muted);background:rgba(100,116,139,.05)}.st-current-table tr:last-child td{border-bottom:0}.st-current-table td.num{text-align:left;font-weight:800}.st-current-table .due{color:var(--err);font-weight:800}.st-current-table .paid{color:var(--ok);font-weight:800}.st-current-table .zero{color:var(--muted)}
+.st-scroll{overflow:auto}.st-status{display:inline-flex;align-items:center;justify-content:center;border-radius:20px;padding:4px 10px;font-size:.62rem;font-weight:800}.st-status.due{background:var(--err-d);color:var(--err)}.st-status.paid{background:var(--ok-d);color:var(--ok)}.st-status.credit{background:var(--water-d);color:var(--water)}.st-status.closed{background:rgba(100,116,139,.1);color:var(--muted)}
+.st-tx-list{display:flex;flex-direction:column}.st-tx{display:grid;grid-template-columns:105px 95px minmax(0,1fr) 105px 90px;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);font-size:.72rem}.st-tx:last-child{border-bottom:0}.st-tx .date{color:var(--muted);font-weight:700}.st-tx .type{display:inline-flex;justify-content:center;padding:4px 8px;border-radius:8px;background:var(--water-d);color:var(--water);font-size:.62rem;font-weight:800;width:max-content}.st-tx .amount{font-weight:900;text-align:left}.st-tx .amount.negative{color:var(--err)}.st-tx .amount.positive{color:var(--ok)}.st-tx .desc{min-width:0}.st-tx .desc strong{display:block;font-size:.73rem}.st-tx .desc small{display:block;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-old-row{display:grid;grid-template-columns:120px 1fr 120px 95px;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);font-size:.72rem}.st-old-row:last-child{border-bottom:0}.st-old-row .old-title{font-weight:800}.st-old-row .old-muted{color:var(--muted);font-size:.65rem}.st-old-row .old-amount{text-align:left;font-weight:900}.st-note{padding:11px 14px;background:var(--water-d);border-top:1px solid var(--border);color:var(--fg2);font-size:.68rem;line-height:1.8}
+.st-actions{display:flex;gap:8px;margin-top:14px}.st-actions .btn{flex:1;justify-content:center}.st-green{color:var(--ok)!important}.st-red{color:var(--err)!important}
+@media(max-width:1100px){.statement-shell{grid-template-columns:minmax(0,1fr) 285px}.st-summary-grid{grid-template-columns:repeat(2,1fr)}.st-tx{grid-template-columns:90px 85px minmax(0,1fr) 95px 78px}}
+@media(max-width:900px){.statement-shell{grid-template-columns:1fr;min-height:0}.statement-apartments{position:static;max-height:none;order:-1}.statement-apt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:220px}.statement-apt{margin:0}.statement-main{padding:14px}.statement-head{align-items:flex-start}.statement-head-actions .btn{min-width:44px}.st-tx{grid-template-columns:82px 78px minmax(0,1fr) 85px 70px}}
+@media(max-width:600px){.statement-shell{gap:10px}.statement-main,.statement-apartments{border-radius:16px}.statement-head{flex-direction:column}.statement-head-actions{width:100%}.statement-head-actions .btn{flex:1;justify-content:center}.statement-head h2{font-size:1rem}.statement-tabs{margin:10px 0 12px}.statement-tab{padding:9px 12px;font-size:.7rem}.statement-apt-list{grid-template-columns:1fr;max-height:240px}.st-summary-grid{grid-template-columns:1fr 1fr;gap:7px}.st-card{padding:11px}.st-card .value{font-size:1rem}.st-section-head{padding:11px 12px}.st-current-table{min-width:520px}.st-tx{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px}.st-tx .desc{grid-column:1/-1;order:-1}.st-tx .amount{text-align:right}.st-tx .status{text-align:left}.st-old-row{grid-template-columns:1fr 1fr;gap:6px}.st-old-row .old-amount{text-align:right}.st-old-row .old-status{text-align:left}.st-actions{flex-direction:column}}
+
 @media print{.sidebar,.sb-overlay,.topbar,.wave-bg,.btn,.pay-i,.sec-tools,.mo,#toasts,.setup,.hero-dots{display:none!important}.main-w{margin:0!important}body{background:#fff;color:#000}.g-card{border:1px solid #ccc;background:#fff;backdrop-filter:none;break-inside:avoid}th{background:#eee;color:#333}td{border-color:#ddd;color:#000}.r-ok{background:#e8f5e9!important}.r-warn{background:#fff8e1!important}.r-err{background:#ffebee!important}.c-water,.c-elev{color:#000!important}.d-val,.d-label{color:#000!important}}
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -403,6 +445,7 @@ span.bt{display:none}
       <a data-page="water" onclick="App.go('water')"><i class="fas fa-droplet"></i>المياه</a>
       <a data-page="maintenance" onclick="App.go('maintenance')"><i class="fas fa-screwdriver-wrench"></i>الصيانة</a>
       <a data-page="combined" onclick="App.go('combined')"><i class="fas fa-layer-group"></i>الحسابات الإجمالية</a>
+      <a data-page="statement" onclick="App.go('statement')"><i class="fas fa-file-invoice-dollar"></i>كشف حساب الشقق</a>
       <a data-page="reports" onclick="App.go('reports')"><i class="fas fa-chart-pie"></i>التقارير</a>
       <a data-page="settings" onclick="App.go('settings')"><i class="fas fa-gear"></i>الإعدادات</a>
       <a data-page="log" onclick="App.go('log')"><i class="fas fa-clock-rotate-left"></i>سجل النشاط <span class="badge" id="log-cnt">0</span></a>
@@ -455,6 +498,39 @@ span.bt{display:none}
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn" onclick="Comb.freePayModal()" style="border-color:var(--ok);color:var(--ok);background:var(--ok-d)"><i class="fas fa-hand-holding-dollar"></i><span class="bt"> دفعة حرة</span></button><button class="btn btn-p" onclick="Exporter.combined()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF (التقرير الكلي)</span></button></div>
         <div class="dash-grid" id="comb-dash"></div>
         <div class="g-card sec"><div class="sec-head"><h2><i class="fas fa-layer-group" style="color:var(--water)"></i>كشف شامل <span class="badge" id="comb-cnt">0</span></h2></div><div class="apt-grid" id="comb-body"></div><div class="apt-summary" id="comb-foot"></div></div>
+      </div>
+      <div id="pg-statement" class="page">
+        <div class="statement-shell">
+          <section class="statement-main">
+            <div class="statement-head">
+              <div>
+                <span class="statement-kicker"><i class="fas fa-file-invoice-dollar"></i> كشف حساب الشقق</span>
+                <h2 id="st-title">اختر شقة لعرض كشف الحساب</h2>
+                <p id="st-subtitle">عرض كامل للحسابات الحالية والحركات والمديونيات القديمة</p>
+              </div>
+              <div class="statement-head-actions">
+                <button class="btn" onclick="ApartmentStatement.print()"><i class="fas fa-print"></i><span class="bt">طباعة</span></button>
+                <button class="btn btn-p" onclick="ApartmentStatement.refresh()"><i class="fas fa-rotate"></i><span class="bt">تحديث</span></button>
+              </div>
+            </div>
+            <div class="statement-tabs" role="tablist">
+              <button class="statement-tab active" data-tab="summary" onclick="ApartmentStatement.tab('summary')"><i class="fas fa-chart-pie"></i>ملخص</button>
+              <button class="statement-tab" data-tab="details" onclick="ApartmentStatement.tab('details')"><i class="fas fa-list"></i>كشف مفصل</button>
+              <button class="statement-tab" data-tab="old" onclick="ApartmentStatement.tab('old')"><i class="fas fa-clock-rotate-left"></i>المديونيات القديمة</button>
+            </div>
+            <div id="st-content"></div>
+          </section>
+          <aside class="statement-apartments">
+            <div class="statement-side-head">
+              <div><h3>حساب الشقة</h3><span id="st-count">0 شقة</span></div>
+              <i class="fas fa-building-user"></i>
+            </div>
+            <div class="statement-search"><i class="fas fa-magnifying-glass"></i><input id="st-search" class="fc" placeholder="بحث عن شقة..." oninput="ApartmentStatement.filter(this.value)"></div>
+            <div id="st-apt-list" class="statement-apt-list"></div>
+            <button class="btn btn-p statement-refresh" onclick="ApartmentStatement.refresh()"><i class="fas fa-rotate"></i> تحديث البيانات</button>
+            <div class="statement-updated" id="st-updated">آخر تحديث —</div>
+          </aside>
+        </div>
       </div>
       <div id="pg-reports" class="page"><div class="g-card" style="padding:24px"><div id="report-content"></div></div></div>
       <div id="pg-settings" class="page">
@@ -2601,6 +2677,28 @@ const Snap = {
   }
 };
 
+const ApartmentStatement={
+ selected:null,activeTab:'details',query:'',
+ nums(){const d=DB.get();if(!d||!d.meta)return[];return[...new Set([...(d.meta.waterAptNumbers||[]),...(d.meta.maintenanceAptNumbers||[])].map(String))].sort((a,b)=>{const x=Number(a),y=Number(b);return !isNaN(x)&&!isNaN(y)?x-y:a.localeCompare(b,'ar')})},
+ data(n){const d=DB.get();if(!d)return null;return{d,wa:(d.water.apartments||[]).find(a=>String(a.number)===String(n)),ma:(d.maintenance.apartments||[]).find(a=>String(a.number)===String(n))}},
+ logs(n){const d=DB.get(),out=[];if(!d)return out;const add=(a,s)=>(a||[]).forEach(p=>{if(String(p.apartmentNumber)===String(n))out.push({...p,_source:s})});add(d.paymentsLog,'current');(d.history||[]).forEach(h=>{add(h.paymentsLog,'history');add(h.archivedPayments,'history')});const seen=new Set();return out.filter(p=>{const k=p.id||[p.date,p.type,p.amount,p.apartmentNumber,p.periodLabel].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))},
+ tx(n){const x=this.data(n);if(!x)return[];const {d,wa,ma}=x,r=[];if(wa&&Math.abs(Number(wa.duePeriod)||0)>.009)r.push({date:d.currentPeriod.startedAt,type:'water_due',amount:Number(wa.duePeriod)||0,description:'استحقاق المياه — '+d.currentPeriod.label,notes:(Number(wa.consumption)||0)+' م³',status:'due'});if(ma){const ids=new Set([ma.id]);(d.maintenance.items||[]).forEach(it=>{if((it.aptIds||[]).some(id=>ids.has(id)))r.push({date:it.date,type:'maintenance_due',amount:(Number(it.cost)||0)/Math.max(1,(it.aptIds||[]).length),description:it.description||'بند صيانة',notes:it.notes||'',status:'due'})})}this.logs(n).forEach(p=>{if(!['water','water_free','maintenance','maintenance_free','water_adjustment','maintenance_adjustment'].includes(p.type))return;r.push({date:p.date,type:p.type,amount:Number(p.amount)||0,description:p.notes||((p.type.includes('water')?'سداد مياه':'سداد صيانة')),notes:p.periodLabel||'',status:p.type.includes('adjustment')?'adjustment':'paid'})});return r.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))},
+ totals(n){const x=this.data(n);if(!x)return{due:0,paid:0,remaining:0,outstanding:0,credit:0};const due=(x.wa?Number(x.wa.totalDue)||0:0)+(x.ma?Number(x.ma.totalDue)||0:0),paid=(x.wa?Number(x.wa.paidAmount)||0:0)+(x.ma?Number(x.ma.paidAmount)||0:0),remaining=(x.wa?Number(x.wa.remaining)||0:0)+(x.ma?Number(x.ma.remaining)||0:0);return{due,paid,remaining,outstanding:Math.max(0,-remaining),credit:Math.max(0,remaining)}},
+ status(r){return r<-.009?['due','مديون']:r>.009?['credit','له رصيد']:['paid','مسدد']},
+ date(v){if(!v)return'—';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleDateString('ar-EG',{day:'numeric',month:'numeric',year:'numeric'})},
+ type(t){return({water_due:'مياه',maintenance_due:'صيانة',water:'سداد مياه',water_free:'دفعة مياه',maintenance:'سداد صيانة',maintenance_free:'دفعة صيانة',water_adjustment:'تعديل مياه',maintenance_adjustment:'تعديل صيانة'})[t]||'معاملة'},
+ render(){const ns=this.nums();if(!this.selected||!ns.includes(String(this.selected)))this.selected=ns[0]||null;document.getElementById('st-count').textContent=ns.length+' شقة';this.list();this.content();document.getElementById('st-updated').textContent='آخر تحديث '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},
+ list(){const e=document.getElementById('st-apt-list');if(!e)return;const q=this.query.trim().toLowerCase(),ns=this.nums().filter(n=>!q||n.toLowerCase().includes(q));e.innerHTML=ns.length?ns.map(n=>{const t=this.totals(n),s=this.status(t.remaining),v=s[0]==='due'?t.outstanding:t.credit;return`<div class="statement-apt ${String(n)===String(this.selected)?'active':''}" onclick="ApartmentStatement.select('${n.replace(/'/g,"\\'")}')"><div class="statement-apt-info"><strong>شقة ${n}</strong><small>${s[1]} • ${this.tx(n).length} حركة</small></div><div class="statement-apt-balance"><strong class="${s[0]==='due'?'statement-balance-danger':'statement-balance-ok'}">${U.fmt(v)}</strong><small>${s[1]}</small></div></div>`}).join(''):'<div class="statement-empty"><i class="fas fa-building-circle-exclamation"></i><p>لا توجد شقق مطابقة للبحث</p></div>'},
+ select(n){this.selected=String(n);this.activeTab='details';document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='details'));this.list();this.content()},filter(q){this.query=q||'';this.list()},tab(t){this.activeTab=t;document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));this.content()},
+ content(){const e=document.getElementById('st-content');if(!e)return;if(!this.selected){e.innerHTML='<div class="statement-empty"><i class="fas fa-file-invoice"></i><p>اختر شقة لعرض كشف الحساب</p></div>';return}const x=this.data(this.selected),t=this.totals(this.selected);document.getElementById('st-title').textContent='تفاصيل حساب الشقة '+this.selected;document.getElementById('st-subtitle').textContent=(x.d.meta.buildingName||'العمارة')+' — '+(x.d.currentPeriod.label||'الفترة الحالية');e.innerHTML=this.activeTab==='summary'?this.summary(x,t):this.activeTab==='old'?this.old(x,t):this.details(x,t)},
+ cards(t){return`<div class="st-summary-grid"><div class="st-card danger"><span class="label">إجمالي المستحق عليه</span><span class="value">${U.fmt(t.outstanding)}</span><span class="hint">المديونية الحالية فقط</span></div><div class="st-card success"><span class="label">إجمالي المدفوع</span><span class="value">${U.fmt(t.paid)}</span><span class="hint">الدفعات المسجلة</span></div><div class="st-card"><span class="label">إجمالي الاستحقاقات</span><span class="value">${U.fmt(t.due)}</span><span class="hint">الفترة الحالية</span></div><div class="st-card"><span class="label">الرصيد</span><span class="value ${t.remaining<0?'st-red':'st-green'}">${U.fmt(t.remaining)}</span><span class="hint">بعد التسويات</span></div></div>`},
+ summary(x,t){const rows=[x.wa?['المياه',x.wa.totalDue,x.wa.paidAmount,x.wa.remaining]:null,x.ma?['الصيانة',x.ma.totalDue,x.ma.paidAmount,x.ma.remaining]:null].filter(Boolean);return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>ملخص الحساب الحالي</h3><span>الديون القديمة المسددة لا تدخل هنا</span></div><div class="st-scroll"><table class="st-current-table"><thead><tr><th>البند</th><th>المستحق</th><th>المدفوع</th><th>الحالة</th></tr></thead><tbody>${rows.map(r=>{const s=this.status(r[3]);return`<tr><td>${r[0]}</td><td class="num due">${U.fmt(r[1])}</td><td class="num paid">${U.fmt(r[2])}</td><td><span class="st-status ${s[0]}">${s[1]}</span></td></tr>`}).join('')}</tbody></table></div></div>`},
+ details(x,t){const rows=this.tx(this.selected).map(r=>{const p=r.status==='paid',d=r.status==='due';return`<div class="st-tx"><div class="date">${this.date(r.date)}</div><div><span class="type">${this.type(r.type)}</span></div><div class="desc"><strong>${r.description}</strong><small>${r.notes||''}</small></div><div class="amount ${p?'positive':d?'negative':''}">${p?'+ ':''}${U.fmt(r.amount)}</div><div class="status"><span class="st-status ${p?'paid':d?'due':'closed'}">${p?'مسدد':d?'مستحق':'تعديل'}</span></div></div>`}).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>كشف الحساب المفصل</h3><span>الأحدث أولاً</span></div><div class="st-tx-list">${rows||'<div class="statement-empty"><i class="fas fa-receipt"></i><p>لا توجد معاملات مسجلة</p></div>'}</div><div class="st-note"><i class="fas fa-circle-info"></i> الأحمر = مستحق، الأخضر = مدفوع. المديونيات القديمة المسددة محفوظة للمراجعة ولا تدخل في إجمالي المستحق الحالي.</div></div><div class="st-actions"><button class="btn btn-p" onclick="ApartmentStatement.print()"><i class="fas fa-print"></i> طباعة كشف الحساب</button><button class="btn" onclick="ApartmentStatement.pay()"><i class="fas fa-money-bill-wave"></i> تسجيل دفعة</button></div>`},
+ old(x,t){const items=[];(x.d.history||[]).forEach(h=>{const wa=(h.waterSnap?.apartments||[]).find(a=>String(a.number)===String(this.selected)),ma=(h.maintSnap?.apartments||[]).find(a=>String(a.number)===String(this.selected));if(wa||ma){const rem=(wa?Number(wa.remaining)||0:0)+(ma?Number(ma.remaining)||0:0),due=(wa?Number(wa.totalDue)||0:0)+(ma?Number(ma.totalDue)||0:0);items.push({p:h.periodLabel||'فترة سابقة',d:h.closedAt,rem,due})}});const prev=(x.wa?Number(x.wa.previousBalance)||0:0)+(x.ma?Number(x.ma.previousBalance)||0:0);const rows=items.reverse().map(i=>`<div class="st-old-row"><div><div class="old-title">${i.p}</div><div class="old-muted">إغلاق ${this.date(i.d)}</div></div><div><span class="old-muted">استحقاق</span><br><strong>${U.fmt(i.due)}</strong></div><div class="old-amount ${i.rem<0?'st-red':'st-green'}">${U.fmt(Math.abs(i.rem))}</div><div class="old-status"><span class="st-status ${i.rem<0&&prev<0?'due':'closed'}">${i.rem<0&&prev<0?'معلق':'تمت التصفية'}</span></div></div>`).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>المديونيات القديمة</h3><span>المسددة لا تدخل في الإجماليات الحالية</span></div>${rows||'<div class="statement-empty"><i class="fas fa-circle-check"></i><p>لا توجد فترات قديمة مؤرشفة</p></div>'}</div>`},
+ async refresh(){await App.calcCurrent()},pay(){const x=this.data(this.selected);if(x?.wa)Water.payModal(x.wa.id);else if(x?.ma)Maint.payModal(x.ma.id)},
+ print(){const x=this.data(this.selected),t=this.totals(this.selected),rows=this.tx(this.selected).map(r=>`<tr><td>${this.date(r.date)}</td><td>${this.type(r.type)}</td><td>${r.description}</td><td class="${r.status==='due'?'due':'paid'}">${U.fmt(r.amount)}</td><td>${r.status==='due'?'مستحق':'مسدد'}</td></tr>`).join('');const h=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب ${this.selected}</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#172033}h1{font-size:22px}.cards{display:flex;gap:10px}.card{flex:1;border:1px solid #ddd;padding:12px;border-radius:10px}.v{font-size:18px;font-weight:bold}.red,.due{color:#dc2626}.green,.paid{color:#16a34a}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ddd;padding:8px;font-size:11px;text-align:center}th{background:#f3f4f6}</style></head><body><h1>${x.d.meta.buildingName} — كشف حساب الشقة ${this.selected}</h1><p>الفترة: ${x.d.currentPeriod.label} — ${new Date().toLocaleDateString('ar-EG')}</p><div class="cards"><div class="card">المستحق الآن<div class="v red">${U.fmt(t.outstanding)}</div></div><div class="card">المدفوع<div class="v green">${U.fmt(t.paid)}</div></div><div class="card">الرصيد<div class="v">${U.fmt(t.remaining)}</div></div></div><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`;const u=URL.createObjectURL(new Blob([h],{type:'text/html'})),w=window.open(u,'_blank');if(!w)U.toast('يرجى السماح بالنوافذ المنبثقة','warn');setTimeout(()=>URL.revokeObjectURL(u),60000)}
+};
+
 // ====== App ======
 const App = {
   go(pg){
@@ -2612,6 +2710,7 @@ const App = {
     else if(pg==='water') Water.renderAll();
     else if(pg==='maintenance') Maint.renderAll();
     else if(pg==='combined') Comb.render();
+    else if(pg==='statement') ApartmentStatement.render();
     else if(pg==='reports') Reports.render();
     else if(pg==='settings') Settings.load();
     else if(pg==='log') Log.renderPage();
@@ -2692,6 +2791,7 @@ const App = {
       else if (active.id === 'pg-water') Water.renderAll();
       else if (active.id === 'pg-maintenance') Maint.renderAll();
       else if (active.id === 'pg-combined') Comb.render();
+      else if (active.id === 'pg-statement') ApartmentStatement.render();
       else if (active.id === 'pg-reports') Reports.render();
       else if (active.id === 'pg-settings') Settings.load();
     }
