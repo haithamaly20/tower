@@ -676,6 +676,32 @@ const U = {
   }
 };
 
+// ====== Split: شقق بحسابين منفصلين (مياه / صيانة) بأسماء مختلفة ======
+const Split = {
+  MAP: { '9': { water:'أ/ نور', maintenance:'أ/ محمد' } },
+  has(n){ return Object.prototype.hasOwnProperty.call(this.MAP, String(n)); },
+  name(n,scope){ return (this.has(n) && scope) ? (this.MAP[String(n)][scope]||'') : ''; },
+  tag(n,scope){
+    const nm=this.name(n,scope); if(!nm) return '';
+    const c=scope==='maintenance'?'var(--warn)':'var(--water)', b=scope==='maintenance'?'var(--warn-d)':'var(--water-d)';
+    return '<span style="font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:20px;background:'+b+';color:'+c+';white-space:nowrap">'+nm+'</span>';
+  },
+  entries(d){
+    const nums=[...new Set([...(d.meta.waterAptNumbers||[]),...(d.meta.maintenanceAptNumbers||[])].map(String))];
+    nums.sort((a,b)=>{ const x=Number(a), y=Number(b); return (!isNaN(x)&&!isNaN(y))?x-y:a.localeCompare(b); });
+    const out=[];
+    nums.forEach(num=>{
+      const wa=d.water.apartments.find(a=>String(a.number)===num);
+      const ma=d.maintenance.apartments.find(a=>String(a.number)===num);
+      if(this.has(num)){
+        if(wa) out.push({num,scope:'water',key:num+'#water',wa,ma:null,fname:num+'_'+this.name(num,'water')});
+        if(ma) out.push({num,scope:'maintenance',key:num+'#maintenance',wa:null,ma,fname:num+'_'+this.name(num,'maintenance')});
+      } else out.push({num,scope:'',key:num,wa,ma,fname:num});
+    });
+    return out;
+  }
+};
+
 // ====== Schema ======
 const Schema = {
   validate(data) {
@@ -1585,7 +1611,7 @@ const Pool = {
     const tD=(wa?wa.totalDue:0)+(ma?ma.totalDue:0);
     const tP=(wa?wa.paidAmount:0)+(ma?ma.paidAmount:0);
     const tR=(wa?wa.remaining:0)+(ma?ma.remaining:0);
-    return { due:tD, paid:tP, remaining:tR, count:(wa?1:0)+(ma?1:0) };
+    return { due:tD, paid:tP, remaining:tR, count:Split.has(n)?1:(wa?1:0)+(ma?1:0) };
   },
   badge(number){
     const t=this.totals(number);
@@ -1751,7 +1777,7 @@ const Water = {
       }
       if (fl === 'ok' && rc !== 'r-ok') return '';
       if (fl === 'no' && rc !== 'r-err') return '';
-      return '<div class="apt-card ' + rc + '"><div class="apt-card-h"><input type="text" class="ti ns" value="' + a.number + '" data-r="' + i + '" data-c="0" onblur="Water.updateNum(\'' + a.id + '\',this.value)">' + (rc ? '<span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span>' : '') + '</div><div class="apt-fields"><div><label>قراءة سابقة</label><input type="number" class="ti" value="' + a.previousReading + '" min="0" data-r="' + i + '" data-c="1" onblur="Water.updateReading(\'' + a.id + '\',\'previous\',this.value)"></div><div><label>قراءة حالية</label><input type="number" class="ti" value="' + a.currentReading + '" min="0" data-r="' + i + '" data-c="2" onblur="Water.updateReading(\'' + a.id + '\',\'current\',this.value)"></div></div><div class="cons-bar" style="margin-bottom:10px"><div class="cons-fill" style="width:' + (a.consumption / mx * 100).toFixed(1) + '%"></div><span>' + a.consumption + ' م³</span></div><div class="apt-stats"><div><span class="k">النسبة</span><span class="v">' + (a.totalDue > 0 || a.consumption > 0 ? (a.percentage * 100).toFixed(1) + '%' : '—') + '</span></div><div><span class="k">مستحق الشهر</span><span class="v">' + (a.duePeriod > 0 ? U.fmt(a.duePeriod) : '—') + '</span></div><div><span class="k">رصيد سابق</span><span class="v" style="color:' + (a.previousBalance > 0 ? 'var(--ok)' : a.previousBalance < 0 ? 'var(--err)' : 'var(--fg2)') + '">' + U.fmt(a.previousBalance) + '</span></div><div><span class="k">الإجمالي</span><span class="v" style="font-weight:800">' + U.fmt(a.totalDue) + '</span></div></div><div class="apt-card-foot"><div class="apt-rem"><span>المدفوع <strong style="color:var(--ok)">' + U.fmt(a.paidAmount) + '</strong></span>' + U.netStatus(a.remaining) + Pool.badge(a.number) + '</div><div class="apt-actions"><button class="btn btn-sm btn-ic btn-d" onclick="Water.delApt(\'' + a.id + '\')"><i class="fas fa-trash"></i></button></div></div></div>';
+      return '<div class="apt-card ' + rc + '"><div class="apt-card-h"><input type="text" class="ti ns" value="' + a.number + '" data-r="' + i + '" data-c="0" onblur="Water.updateNum(\'' + a.id + '\',this.value)">' + Split.tag(a.number,'water') + (rc ? '<span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span>' : '') + '</div><div class="apt-fields"><div><label>قراءة سابقة</label><input type="number" class="ti" value="' + a.previousReading + '" min="0" data-r="' + i + '" data-c="1" onblur="Water.updateReading(\'' + a.id + '\',\'previous\',this.value)"></div><div><label>قراءة حالية</label><input type="number" class="ti" value="' + a.currentReading + '" min="0" data-r="' + i + '" data-c="2" onblur="Water.updateReading(\'' + a.id + '\',\'current\',this.value)"></div></div><div class="cons-bar" style="margin-bottom:10px"><div class="cons-fill" style="width:' + (a.consumption / mx * 100).toFixed(1) + '%"></div><span>' + a.consumption + ' م³</span></div><div class="apt-stats"><div><span class="k">النسبة</span><span class="v">' + (a.totalDue > 0 || a.consumption > 0 ? (a.percentage * 100).toFixed(1) + '%' : '—') + '</span></div><div><span class="k">مستحق الشهر</span><span class="v">' + (a.duePeriod > 0 ? U.fmt(a.duePeriod) : '—') + '</span></div><div><span class="k">رصيد سابق</span><span class="v" style="color:' + (a.previousBalance > 0 ? 'var(--ok)' : a.previousBalance < 0 ? 'var(--err)' : 'var(--fg2)') + '">' + U.fmt(a.previousBalance) + '</span></div><div><span class="k">الإجمالي</span><span class="v" style="font-weight:800">' + U.fmt(a.totalDue) + '</span></div></div><div class="apt-card-foot"><div class="apt-rem"><span>المدفوع <strong style="color:var(--ok)">' + U.fmt(a.paidAmount) + '</strong></span>' + U.netStatus(a.remaining) + Pool.badge(a.number) + '</div><div class="apt-actions"><button class="btn btn-sm btn-ic btn-d" onclick="Water.delApt(\'' + a.id + '\')"><i class="fas fa-trash"></i></button></div></div></div>';
     }).filter(Boolean).join('');
     const tc = d.water.apartments.reduce((s, a) => s + a.consumption, 0);
     const tdp = d.water.apartments.reduce((s, a) => s + a.duePeriod, 0);
@@ -1969,7 +1995,7 @@ const Maint = {
       if (fl === 'no' && rc !== 'r-err') return '';
       const itc = d.maintenance.items.filter(it => (it.aptIds || []).includes(a.id)).length;
       const opts = '<option value="">بدون توجيه</option>' + d.maintenance.apartments.filter(x => x.id !== a.id).map(x => '<option value="' + x.id + '" ' + (a.redirectTo === x.id ? 'selected' : '') + '>' + x.number + '</option>').join('');
-      return '<div class="apt-card ' + rc + '"><div class="apt-card-h"><input type="text" class="ti ns" value="' + a.number + '" onblur="Maint.updateNum(\'' + a.id + '\',this.value)">' + (rc ? '<span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span>' : '') + '</div><div class="apt-fields"><div><label>مستحق الشهر</label><input type="number" class="ti" value="' + (a.duePeriod || 0) + '" step="1" onblur="Maint.updateDue(\'' + a.id + '\',this.value)"></div><div><label>توجيه المستحق</label><select class="filter-sel" style="width:100%" onchange="Maint.setRedirect(\'' + a.id + '\',this.value)">' + opts + '</select></div></div><div class="apt-stats"><div><span class="k">عدد البنود</span><span class="v">' + itc + ' بند</span></div><div><span class="k">رصيد سابق</span><span class="v" style="color:' + (a.previousBalance > 0 ? 'var(--ok)' : a.previousBalance < 0 ? 'var(--err)' : 'var(--fg2)') + '">' + U.fmt(a.previousBalance) + '</span></div><div><span class="k">الإجمالي</span><span class="v" style="font-weight:800">' + U.fmt(a.totalDue) + '</span></div><div><span class="k">المدفوع</span><span class="v" style="color:var(--ok)">' + U.fmt(a.paidAmount) + '</span></div></div><div class="apt-card-foot"><div class="apt-rem">' + U.netStatus(a.remaining) + Pool.badge(a.number) + '</div><div class="apt-actions"><button class="btn btn-sm btn-ic btn-d" onclick="Maint.delApt(\'' + a.id + '\')"><i class="fas fa-trash"></i></button></div></div></div>';
+      return '<div class="apt-card ' + rc + '"><div class="apt-card-h"><input type="text" class="ti ns" value="' + a.number + '" onblur="Maint.updateNum(\'' + a.id + '\',this.value)">' + Split.tag(a.number,'maintenance') + (rc ? '<span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span>' : '') + '</div><div class="apt-fields"><div><label>مستحق الشهر</label><input type="number" class="ti" value="' + (a.duePeriod || 0) + '" step="1" onblur="Maint.updateDue(\'' + a.id + '\',this.value)"></div><div><label>توجيه المستحق</label><select class="filter-sel" style="width:100%" onchange="Maint.setRedirect(\'' + a.id + '\',this.value)">' + opts + '</select></div></div><div class="apt-stats"><div><span class="k">عدد البنود</span><span class="v">' + itc + ' بند</span></div><div><span class="k">رصيد سابق</span><span class="v" style="color:' + (a.previousBalance > 0 ? 'var(--ok)' : a.previousBalance < 0 ? 'var(--err)' : 'var(--fg2)') + '">' + U.fmt(a.previousBalance) + '</span></div><div><span class="k">الإجمالي</span><span class="v" style="font-weight:800">' + U.fmt(a.totalDue) + '</span></div><div><span class="k">المدفوع</span><span class="v" style="color:var(--ok)">' + U.fmt(a.paidAmount) + '</span></div></div><div class="apt-card-foot"><div class="apt-rem">' + U.netStatus(a.remaining) + Pool.badge(a.number) + '</div><div class="apt-actions"><button class="btn btn-sm btn-ic btn-d" onclick="Maint.delApt(\'' + a.id + '\')"><i class="fas fa-trash"></i></button></div></div></div>';
     }).filter(Boolean).join('');
     const tdp = d.maintenance.apartments.reduce((s, a) => s + a.duePeriod, 0);
     const tpb = d.maintenance.apartments.reduce((s, a) => s + a.previousBalance, 0);
@@ -1992,37 +2018,46 @@ const Maint = {
 
 // ====== Unified ======
 const Unified = {
-  openByNumber(num){
+  openByNumber(num,scope){
     const n=(num||'').trim(); if(!n) return;
     const d=DB.get(); if(!d) return;
-    const wa=d.water.apartments.find(a=>String(a.number)===n);
-    const ma=d.maintenance.apartments.find(a=>String(a.number)===n);
+    let wa=d.water.apartments.find(a=>String(a.number)===n);
+    let ma=d.maintenance.apartments.find(a=>String(a.number)===n);
     if(!wa && !ma){ U.toast('لا توجد شقة بهذا الرقم','warn'); return; }
-    this.render(n,wa,null,ma,d);
+    if(Split.has(n) && !scope){
+      App.mo('شقة '+n+' — اختر الحساب','<p style="color:var(--muted);font-size:.85rem">هذه الشقة لها حسابان منفصلان.</p>',
+        '<button class="btn btn-p" onclick="App.closeMo();Unified.openByNumber(\''+n+'\',\'water\')"><i class="fas fa-droplet"></i> المياه — '+Split.name(n,'water')+'</button><button class="btn btn-m" onclick="App.closeMo();Unified.openByNumber(\''+n+'\',\'maintenance\')"><i class="fas fa-screwdriver-wrench"></i> الصيانة — '+Split.name(n,'maintenance')+'</button>');
+      return;
+    }
+    if(scope==='water') ma=null;
+    if(scope==='maintenance') wa=null;
+    this.render(n,wa,null,ma,d,scope);
   },
-  render(n,wa,ea,ma,d){
+  render(n,wa,ea,ma,d,scope){
+    scope=scope||''; const nm=Split.name(n,scope);
     const rows=[];
     if(wa) rows.push({ label:'مياه', color:'var(--water)', dvar:'var(--water-d)', icon:'fa-droplet', due:wa.totalDue, paid:wa.paidAmount, rem:wa.remaining, extra:U.num(wa.consumption)+' م³ استهلاك', type:'water', id:wa.id });
     if(ma) rows.push({ label:'صيانة', color:'var(--warn)', dvar:'var(--warn-d)', icon:'fa-screwdriver-wrench', due:ma.totalDue, paid:ma.paidAmount, rem:ma.remaining, extra:'', type:'maintenance', id:ma.id });
     const tDue=rows.reduce((s,r)=>s+r.due,0), tPaid=rows.reduce((s,r)=>s+r.paid,0), tRem=rows.reduce((s,r)=>s+r.rem,0);
-    const log=(d.paymentsLog||[]).filter(p=>String(p.apartmentNumber)===n).slice(-8).reverse();
+    const log=(d.paymentsLog||[]).filter(p=>String(p.apartmentNumber)===n&&(!scope||String(p.type).indexOf(scope)===0)).slice(-8).reverse();
     const tLbl={ water:'مياه', maintenance:'صيانة', water_adjustment:'تعديل رصيد مياه', maintenance_adjustment:'تعديل رصيد صيانة' };
-    const body='<div style="background:rgba(255,255,255,.03);padding:14px;border-radius:var(--rs);margin-bottom:14px;border:1px solid var(--border);text-align:center"><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">إجمالي مستحق شقة '+n+'</div><div style="font-size:1.6rem;font-weight:900">'+U.fmt(tDue)+'</div><div style="display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:.8rem"><span>مدفوع <strong style="color:var(--ok)">'+U.fmt(tPaid)+'</strong></span><span>'+U.netStatus(tRem)+'</span></div></div>'+
+    const body='<div style="background:rgba(255,255,255,.03);padding:14px;border-radius:var(--rs);margin-bottom:14px;border:1px solid var(--border);text-align:center"><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">إجمالي مستحق شقة '+n+(nm?' — '+nm:'')+'</div><div style="font-size:1.6rem;font-weight:900">'+U.fmt(tDue)+'</div><div style="display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:.8rem"><span>مدفوع <strong style="color:var(--ok)">'+U.fmt(tPaid)+'</strong></span><span>'+U.netStatus(tRem)+'</span></div></div>'+
       rows.map(r=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:'+r.dvar+';border-radius:var(--rs);margin-bottom:8px"><i class="fas '+r.icon+'" style="color:'+r.color+';width:20px;text-align:center"></i><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.85rem">'+r.label+'</div>'+(r.extra?'<div style="font-size:.72rem;color:var(--muted)">'+r.extra+'</div>':'')+'</div><div style="text-align:left"><div style="font-weight:800">'+U.fmt(r.due)+'</div><div style="font-size:.72rem">'+U.netStatus(r.rem)+'</div></div><button class="btn btn-sm" onclick="Unified.pay(\''+r.type+'\',\''+r.id+'\')"><i class="fas fa-money-bill"></i></button></div>').join('')+
       '<div style="margin-top:14px"><div style="font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:6px">آخر الحركات</div>'+
       (log.length?log.map(p=>'<div style="display:flex;justify-content:space-between;font-size:.75rem;padding:5px 0;border-bottom:1px solid var(--border)"><span>'+U.dt(p.date)+' — '+(tLbl[p.type]||p.type)+'</span><span style="font-weight:700">'+U.fmt(p.amount)+'</span></div>').join(''):'<p style="color:var(--muted);font-size:.78rem">لا توجد حركات</p>')+'</div>';
-    App.mo('بطاقة الشقة '+n,body,'<button class="btn" onclick="Unified.print(\''+n+'\')"><i class="fas fa-print"></i> طباعة الكشف</button><button class="btn" onclick="Snap.modal(\'كشف_شقة_'+n+'\')"><i class="fas fa-camera"></i> صورة</button><button class="btn" onclick="App.closeMo()">إغلاق</button>');
+    App.mo('بطاقة الشقة '+n+(nm?' — '+nm:''),body,'<button class="btn" onclick="Unified.print(\''+n+'\',\''+scope+'\')"><i class="fas fa-print"></i> طباعة الكشف</button><button class="btn" onclick="Snap.modal(\'كشف_شقة_'+n+'\')"><i class="fas fa-camera"></i> صورة</button><button class="btn" onclick="App.closeMo()">إغلاق</button>');
   },
   pay(type,id){ App.closeMo(); if(type==='water') Water.payModal(id); else Maint.payModal(id); },
-  print(n){
+  print(n,scope){
+    scope=scope||'';
     const d=DB.get(); if(!d) return;
-    const wa=d.water.apartments.find(a=>String(a.number)===n);
-    const ma=d.maintenance.apartments.find(a=>String(a.number)===n);
+    const wa=scope==='maintenance'?null:d.water.apartments.find(a=>String(a.number)===n);
+    const ma=scope==='water'?null:d.maintenance.apartments.find(a=>String(a.number)===n);
     const rows=[]; if(wa) rows.push({l:'مياه', due:wa.totalDue, paid:wa.paidAmount, rem:wa.remaining});
     if(ma) rows.push({l:'صيانة', due:ma.totalDue, paid:ma.paidAmount, rem:ma.remaining});
     const tDue=rows.reduce((s,r)=>s+r.due,0), tPaid=rows.reduce((s,r)=>s+r.paid,0), tRem=rows.reduce((s,r)=>s+r.rem,0);
     const _html1 = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف شقة '+n+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:30px;color:#111}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:4px}p.meta{color:#555;font-size:13px;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:9px;text-align:center;font-size:13px}th{background:#f2f2f2}tfoot td{font-weight:bold;background:#f8f8f8}</style></head><body>'+
-      '<h1>كشف حساب — '+(d.meta.buildingName||'')+' — شقة '+n+'</h1>'+
+      '<h1>كشف حساب — '+(d.meta.buildingName||'')+' — شقة '+n+(Split.name(n,scope)?' — '+Split.name(n,scope):'')+'</h1>'+
       '<p class="meta">الفترة: '+(d.currentPeriod.label||'')+' &nbsp;|&nbsp; تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</p>'+
       '<table><thead><tr><th>البند</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>'+
       rows.map(r=>'<tr><td>'+r.l+'</td><td>'+U.fmt(r.due)+'</td><td>'+U.fmt(r.paid)+'</td><td>'+U.fmt(r.rem)+'</td></tr>').join('')+
@@ -2052,11 +2087,11 @@ const Comb = {
       if (!isNaN(na) && !isNaN(nb)) return na - nb;
       return a.localeCompare(b);
     });
-    document.getElementById('comb-cnt').textContent = allNums.length;
+    const ents = Split.entries(d);
+    document.getElementById('comb-cnt').textContent = ents.length;
     const b = document.getElementById('comb-body'), f = document.getElementById('comb-foot');
-    b.innerHTML = allNums.map(num => {
-      const wa = d.water.apartments.find(a => String(a.number) === num);
-      const ma = d.maintenance.apartments.find(a => String(a.number) === num);
+    b.innerHTML = ents.map(en => {
+      const num = en.num, wa = en.wa, ma = en.ma, scope = en.scope;
       const wD = wa ? wa.duePeriod : 0, wP = wa ? wa.paidAmount : 0, wR = wa ? wa.remaining : 0;
       const mD = ma ? ma.duePeriod : 0, mP = ma ? ma.paidAmount : 0, mR = ma ? ma.remaining : 0;
       const tD = wD + mD, tP = wP + mP, tR = wR + mR;
@@ -2072,7 +2107,7 @@ const Comb = {
       const footBg = tR >= -0.009 ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)';
       const footBdr = tR >= -0.009 ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.25)';
       const footClr = tR >= -0.009 ? 'var(--ok)' : 'var(--err)';
-      return '<div class="apt-card ' + rc + '" data-apt-num="' + num + '"><div class="apt-card-h"><span style="font-weight:900;font-size:1.05rem">شقة ' + num + '</span><span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span></div><div class="comb-segs">' +
+      return '<div class="apt-card ' + rc + '" data-apt-num="' + en.fname + '"><div class="apt-card-h"><span style="font-weight:900;font-size:1.05rem">شقة ' + num + '</span>' + Split.tag(num,scope) + '<span class="apt-badge ' + rc + '"><bdi dir="rtl" lang="ar">' + st + '</bdi></span></div><div class="comb-segs">' +
         seg(!!wa, 'var(--water-d)', 'fa-droplet', 'var(--water)', 'مياه', wD, wP) +
         seg(!!ma, 'var(--warn-d)', 'fa-screwdriver-wrench', 'var(--warn)', 'صيانة', mD, mP) +
         '</div><div style="background:' + footBg + ';border:1px solid ' + footBdr + ';border-radius:10px;padding:10px 12px;margin-bottom:10px">' +
@@ -2081,8 +2116,8 @@ const Comb = {
         '<div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:.78rem"><span style="color:var(--muted)">المدفوع</span><span style="color:var(--ok);font-weight:700">' + U.fmt(tP) + '</span></div>' +
         '<div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid var(--border);font-size:.85rem"><span style="font-weight:700">الحالة</span><span style="font-weight:900;color:' + footClr + '">' + U.fmt(tR) + '</span></div></div>' +
         '<div class="apt-card-foot" style="padding-top:0;border-top:none"><div class="apt-actions">' +
-        '<button class="btn btn-sm btn-p" onclick="Comb.cardPayModal(\'' + num + '\')"><i class="fas fa-money-bill"></i> دفع</button>' +
-        '<button class="btn btn-sm" onclick="Unified.openByNumber(\'' + num + '\')"><i class="fas fa-id-card"></i></button></div></div></div>';
+        '<button class="btn btn-sm btn-p" onclick="Comb.cardPayModal(\'' + num + '\',\'' + scope + '\')"><i class="fas fa-money-bill"></i> دفع</button>' +
+        '<button class="btn btn-sm" onclick="Unified.openByNumber(\'' + num + '\',\'' + scope + '\')"><i class="fas fa-id-card"></i></button></div></div></div>';
     }).join('');
     const wTD = d.water.apartments.reduce((s, a) => s + a.duePeriod, 0);
     const wTP = d.water.apartments.reduce((s, a) => s + a.paidAmount, 0);
@@ -2166,10 +2201,11 @@ const Comb = {
     U.toast('تم تسجيل دفعة '+U.fmt(tot)+' — شقة '+num,'ok');
   },
 
-  cardPayModal(num){
+  cardPayModal(num,scope){
+    scope=scope||'';
     const d=DB.get(); if(!d) return;
-    const wa=d.water.apartments.find(a=>String(a.number)===num);
-    const ma=d.maintenance.apartments.find(a=>String(a.number)===num);
+    const wa=scope==='maintenance'?null:d.water.apartments.find(a=>String(a.number)===num);
+    const ma=scope==='water'?null:d.maintenance.apartments.find(a=>String(a.number)===num);
     const tD=(wa?wa.totalDue:0)+(ma?ma.totalDue:0);
     const tP=(wa?wa.paidAmount:0)+(ma?ma.paidAmount:0);
     const tR=(wa?wa.remaining:0)+(ma?ma.remaining:0);
@@ -2177,7 +2213,7 @@ const Comb = {
     if(wa) segs.push({ icon:'fa-droplet', color:'var(--water)', dvar:'var(--water-d)', label:'مياه', due:wa.totalDue, paid:wa.paidAmount, rem:wa.remaining });
     if(ma) segs.push({ icon:'fa-screwdriver-wrench', color:'var(--warn)', dvar:'var(--warn-d)', label:'صيانة', due:ma.totalDue, paid:ma.paidAmount, rem:ma.remaining });
     const segHtml=segs.map(s=>'<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+s.dvar+';border-radius:8px;margin-bottom:5px;font-size:.78rem"><i class="fas '+s.icon+'" style="color:'+s.color+';width:16px;text-align:center"></i><span style="flex:1;color:rgba(255,255,255,.8)">'+s.label+'</span><span>مستحق <strong style="color:#fff">'+U.fmt(s.due)+'</strong></span><span style="margin-right:8px">مدفوع <strong style="color:var(--ok)">'+U.fmt(s.paid)+'</strong></span></div>').join('');
-    const body='<div style="background:rgba(255,255,255,.03);padding:12px;border-radius:var(--rs);margin-bottom:12px;border:1px solid var(--border)"><div style="text-align:center;margin-bottom:10px"><span style="font-size:.75rem;color:var(--muted)">الحساب الإجمالي — شقة '+num+'</span></div>'+segHtml+
+    const body='<div style="background:rgba(255,255,255,.03);padding:12px;border-radius:var(--rs);margin-bottom:12px;border:1px solid var(--border)"><div style="text-align:center;margin-bottom:10px"><span style="font-size:.75rem;color:var(--muted)">الحساب '+(scope?'':'الإجمالي ')+'— شقة '+num+(Split.name(num,scope)?' — '+Split.name(num,scope):'')+'</span></div>'+segHtml+
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-top:1px solid var(--border);margin-top:6px"><span style="font-size:.8rem;font-weight:700">إجمالي المستحق</span><span style="font-weight:900">'+U.fmt(tD)+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px"><span style="font-size:.8rem;color:var(--muted)">إجمالي المدفوع</span><span style="color:var(--ok);font-weight:700">'+U.fmt(tP)+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px"><span style="font-size:.8rem;font-weight:700">المتبقي</span><span style="font-weight:900;color:'+(tR>=-0.009?'var(--ok)':'var(--err)')+'">'+U.fmt(tR)+'</span></div></div>'+
@@ -2187,18 +2223,19 @@ const Comb = {
       (ma?'<option value="maintenance">صيانة فقط</option>':'')+
       (segs.length>1?'<option value="auto" selected>توزيع تلقائي نسبي</option>':'')+
       '</select></div><div class="fg"><label>ملاحظة</label><input type="text" class="fc" id="cp-note"></div>';
-    App.mo('دفعة — شقة '+num,body,'<button class="btn btn-p" onclick="Comb.subCardPay(\''+num+'\')"><i class="fas fa-check"></i> تسجيل</button><button class="btn" onclick="App.closeMo()">إلغاء</button>');
+    App.mo('دفعة — شقة '+num+(Split.name(num,scope)?' — '+Split.name(num,scope):''),body,'<button class="btn btn-p" onclick="Comb.subCardPay(\''+num+'\',\''+scope+'\')"><i class="fas fa-check"></i> تسجيل</button><button class="btn" onclick="App.closeMo()">إلغاء</button>');
     setTimeout(()=>{ const el=document.getElementById('cp-amt'); if(el){ el.focus(); el.select(); } },100);
   },
 
-  subCardPay(num){
+  subCardPay(num,scope){
+    scope=scope||'';
     const d=DB.get(); if(!d) return;
     const amt=Number(document.getElementById('cp-amt').value)||0;
     if(amt<=0){ U.toast('أدخل مبلغاً','warn'); return; }
     const dist=document.getElementById('cp-dist').value;
     const note=(document.getElementById('cp-note').value||'').trim();
-    const wa=d.water.apartments.find(a=>String(a.number)===num);
-    const ma=d.maintenance.apartments.find(a=>String(a.number)===num);
+    const wa=scope==='maintenance'?null:d.water.apartments.find(a=>String(a.number)===num);
+    const ma=scope==='water'?null:d.maintenance.apartments.find(a=>String(a.number)===num);
     const logEntry=(type,aptObj,amount)=>{ if(!aptObj || amount<=0) return; aptObj.paidAmount+=amount; aptObj.remaining=(Number(aptObj.previousBalance)||0)+(Number(aptObj.paidAmount)||0)-(Number(aptObj.duePeriod)||0); d.paymentsLog.push({ id:U.id('cpay'), type:type, apartmentId:aptObj.id, apartmentNumber:num, amount, notes:note, source:'card_free_pay', date:new Date().toISOString(), periodLabel:d.currentPeriod.label }); };
     if(dist==='auto'){
       const totDue=(wa?wa.totalDue:0)+(ma?ma.totalDue:0);
@@ -2342,8 +2379,8 @@ const Exporter = {
     const mTD=d.maintenance.apartments.reduce((s,a)=>s+a.duePeriod,0), mTP=d.maintenance.apartments.reduce((s,a)=>s+a.paidAmount,0), mTR=d.maintenance.apartments.reduce((s,a)=>s+a.remaining,0);
     const cards='<div class="cards">'+this._card('مستحق مياه',U.fmt(wTD))+this._card('مستحق صيانة',U.fmt(mTD))+this._card('إجمالي المحصل',U.fmt(wTP+mTP))+this._card('إجمالي المتبقي',U.fmt(wTR+mTR))+'</div>';
     const tbl='<h3>الكشف الشامل ('+allNums.length+' شقة)</h3><table><thead><tr><th>الشقة</th><th>مستحق مياه</th><th>مدفوع مياه</th><th>متبقي مياه</th><th>مستحق صيانة</th><th>مدفوع صيانة</th><th>متبقي صيانة</th><th>إجمالي مستحق</th><th>إجمالي مدفوع</th><th>إجمالي متبقي</th></tr></thead><tbody>'+
-      allNums.map(num=>{
-        const wa=d.water.apartments.find(a=>String(a.number)===num), ma=d.maintenance.apartments.find(a=>String(a.number)===num);
+      Split.entries(d).map(en=>{
+        const num=en.num+(en.scope?' — '+Split.name(en.num,en.scope):''), wa=en.wa, ma=en.ma;
         const wD=wa?wa.duePeriod:0, wP=wa?wa.paidAmount:0, wR=wa?wa.remaining:0, mD=ma?ma.duePeriod:0, mP=ma?ma.paidAmount:0, mR=ma?ma.remaining:0;
         return '<tr><td><strong>'+num+'</strong></td><td>'+(wa?U.fmt(wD):'—')+'</td><td>'+(wa?U.fmt(wP):'—')+'</td><td>'+(wa?U.fmt(wR):'—')+'</td><td>'+(ma?U.fmt(mD):'—')+'</td><td>'+(ma?U.fmt(mP):'—')+'</td><td>'+(ma?U.fmt(mR):'—')+'</td><td>'+U.fmt(wD+mD)+'</td><td>'+U.fmt(wP+mP)+'</td><td>'+U.fmt(wR+mR)+'</td></tr>';
       }).join('')+
@@ -2679,24 +2716,26 @@ const Snap = {
 
 const ApartmentStatement={
  selected:null,activeTab:'details',query:'',
- nums(){const d=DB.get();if(!d||!d.meta)return[];return[...new Set([...(d.meta.waterAptNumbers||[]),...(d.meta.maintenanceAptNumbers||[])].map(String))].sort((a,b)=>{const x=Number(a),y=Number(b);return !isNaN(x)&&!isNaN(y)?x-y:a.localeCompare(b,'ar')})},
- data(n){const d=DB.get();if(!d)return null;return{d,wa:(d.water.apartments||[]).find(a=>String(a.number)===String(n)),ma:(d.maintenance.apartments||[]).find(a=>String(a.number)===String(n))}},
- logs(n){const d=DB.get(),out=[];if(!d)return out;const add=(a,s)=>(a||[]).forEach(p=>{if(String(p.apartmentNumber)===String(n))out.push({...p,_source:s})});add(d.paymentsLog,'current');(d.history||[]).forEach(h=>{add(h.paymentsLog,'history');add(h.archivedPayments,'history')});const seen=new Set();return out.filter(p=>{const k=p.id||[p.date,p.type,p.amount,p.apartmentNumber,p.periodLabel].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))},
+ parse(k){const m=String(k).split('#');return{num:m[0],scope:m[1]||''}},
+ label(k){const p=this.parse(k),nm=Split.name(p.num,p.scope);return 'شقة '+p.num+(nm?' — '+nm:'')},
+ nums(){const d=DB.get();if(!d||!d.meta)return[];return Split.entries(d).map(e=>e.key)},
+ data(k){const d=DB.get();if(!d)return null;const p=this.parse(k);return{d,num:p.num,scope:p.scope,wa:p.scope==='maintenance'?undefined:(d.water.apartments||[]).find(a=>String(a.number)===p.num),ma:p.scope==='water'?undefined:(d.maintenance.apartments||[]).find(a=>String(a.number)===p.num)}},
+ logs(k){const pp=this.parse(k),n=pp.num,sc=pp.scope;const d=DB.get(),out=[];if(!d)return out;const add=(a,s)=>(a||[]).forEach(p=>{if(String(p.apartmentNumber)===String(n)&&(!sc||String(p.type).indexOf(sc)===0))out.push({...p,_source:s})});add(d.paymentsLog,'current');(d.history||[]).forEach(h=>{add(h.paymentsLog,'history');add(h.archivedPayments,'history')});const seen=new Set();return out.filter(p=>{const k=p.id||[p.date,p.type,p.amount,p.apartmentNumber,p.periodLabel].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))},
  tx(n){const x=this.data(n);if(!x)return[];const {d,wa,ma}=x,r=[];if(wa&&Math.abs(Number(wa.duePeriod)||0)>.009)r.push({date:d.currentPeriod.startedAt,type:'water_due',amount:Number(wa.duePeriod)||0,description:'استحقاق المياه — '+d.currentPeriod.label,notes:(Number(wa.consumption)||0)+' م³',status:'due'});if(ma){const ids=new Set([ma.id]);(d.maintenance.items||[]).forEach(it=>{if((it.aptIds||[]).some(id=>ids.has(id)))r.push({date:it.date,type:'maintenance_due',amount:(Number(it.cost)||0)/Math.max(1,(it.aptIds||[]).length),description:it.description||'بند صيانة',notes:it.notes||'',status:'due'})})}this.logs(n).forEach(p=>{if(!['water','water_free','maintenance','maintenance_free','water_adjustment','maintenance_adjustment'].includes(p.type))return;r.push({date:p.date,type:p.type,amount:Number(p.amount)||0,description:p.notes||((p.type.includes('water')?'سداد مياه':'سداد صيانة')),notes:p.periodLabel||'',status:p.type.includes('adjustment')?'adjustment':'paid'})});return r.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))},
  totals(n){const x=this.data(n);if(!x)return{due:0,paid:0,remaining:0,outstanding:0,credit:0};const due=(x.wa?Number(x.wa.totalDue)||0:0)+(x.ma?Number(x.ma.totalDue)||0:0),paid=(x.wa?Number(x.wa.paidAmount)||0:0)+(x.ma?Number(x.ma.paidAmount)||0:0),remaining=(x.wa?Number(x.wa.remaining)||0:0)+(x.ma?Number(x.ma.remaining)||0:0);return{due,paid,remaining,outstanding:Math.max(0,-remaining),credit:Math.max(0,remaining)}},
  status(r){return r<-.009?['due','مديون']:r>.009?['credit','له رصيد']:['paid','مسدد']},
  date(v){if(!v)return'—';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleDateString('ar-EG',{day:'numeric',month:'numeric',year:'numeric'})},
  type(t){return({water_due:'مياه',maintenance_due:'صيانة',water:'سداد مياه',water_free:'دفعة مياه',maintenance:'سداد صيانة',maintenance_free:'دفعة صيانة',water_adjustment:'تعديل مياه',maintenance_adjustment:'تعديل صيانة'})[t]||'معاملة'},
  render(){const ns=this.nums();if(!this.selected||!ns.includes(String(this.selected)))this.selected=ns[0]||null;document.getElementById('st-count').textContent=ns.length+' شقة';this.list();this.content();document.getElementById('st-updated').textContent='آخر تحديث '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},
- list(){const e=document.getElementById('st-apt-list');if(!e)return;const q=this.query.trim().toLowerCase(),ns=this.nums().filter(n=>!q||n.toLowerCase().includes(q));e.innerHTML=ns.length?ns.map(n=>{const t=this.totals(n),s=this.status(t.remaining),v=s[0]==='due'?t.outstanding:t.credit;return`<div class="statement-apt ${String(n)===String(this.selected)?'active':''}" onclick="ApartmentStatement.select('${n.replace(/'/g,"\\'")}')"><div class="statement-apt-info"><strong>شقة ${n}</strong><small>${s[1]} • ${this.tx(n).length} حركة</small></div><div class="statement-apt-balance"><strong class="${s[0]==='due'?'statement-balance-danger':'statement-balance-ok'}">${U.fmt(v)}</strong><small>${s[1]}</small></div></div>`}).join(''):'<div class="statement-empty"><i class="fas fa-building-circle-exclamation"></i><p>لا توجد شقق مطابقة للبحث</p></div>'},
+ list(){const e=document.getElementById('st-apt-list');if(!e)return;const q=this.query.trim().toLowerCase(),ns=this.nums().filter(n=>!q||this.label(n).toLowerCase().includes(q));e.innerHTML=ns.length?ns.map(n=>{const t=this.totals(n),s=this.status(t.remaining),v=s[0]==='due'?t.outstanding:t.credit;return`<div class="statement-apt ${String(n)===String(this.selected)?'active':''}" onclick="ApartmentStatement.select('${n.replace(/'/g,"\\'")}')"><div class="statement-apt-info"><strong>${this.label(n)}</strong><small>${s[1]} • ${this.tx(n).length} حركة</small></div><div class="statement-apt-balance"><strong class="${s[0]==='due'?'statement-balance-danger':'statement-balance-ok'}">${U.fmt(v)}</strong><small>${s[1]}</small></div></div>`}).join(''):'<div class="statement-empty"><i class="fas fa-building-circle-exclamation"></i><p>لا توجد شقق مطابقة للبحث</p></div>'},
  select(n){this.selected=String(n);this.activeTab='details';document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='details'));this.list();this.content()},filter(q){this.query=q||'';this.list()},tab(t){this.activeTab=t;document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));this.content()},
- content(){const e=document.getElementById('st-content');if(!e)return;if(!this.selected){e.innerHTML='<div class="statement-empty"><i class="fas fa-file-invoice"></i><p>اختر شقة لعرض كشف الحساب</p></div>';return}const x=this.data(this.selected),t=this.totals(this.selected);document.getElementById('st-title').textContent='تفاصيل حساب الشقة '+this.selected;document.getElementById('st-subtitle').textContent=(x.d.meta.buildingName||'العمارة')+' — '+(x.d.currentPeriod.label||'الفترة الحالية');e.innerHTML=this.activeTab==='summary'?this.summary(x,t):this.activeTab==='old'?this.old(x,t):this.details(x,t)},
+ content(){const e=document.getElementById('st-content');if(!e)return;if(!this.selected){e.innerHTML='<div class="statement-empty"><i class="fas fa-file-invoice"></i><p>اختر شقة لعرض كشف الحساب</p></div>';return}const x=this.data(this.selected),t=this.totals(this.selected);document.getElementById('st-title').textContent='تفاصيل حساب '+this.label(this.selected);document.getElementById('st-subtitle').textContent=(x.d.meta.buildingName||'العمارة')+' — '+(x.d.currentPeriod.label||'الفترة الحالية');e.innerHTML=this.activeTab==='summary'?this.summary(x,t):this.activeTab==='old'?this.old(x,t):this.details(x,t)},
  cards(t){return`<div class="st-summary-grid"><div class="st-card danger"><span class="label">إجمالي المستحق عليه</span><span class="value">${U.fmt(t.outstanding)}</span><span class="hint">المديونية الحالية فقط</span></div><div class="st-card success"><span class="label">إجمالي المدفوع</span><span class="value">${U.fmt(t.paid)}</span><span class="hint">الدفعات المسجلة</span></div><div class="st-card"><span class="label">إجمالي الاستحقاقات</span><span class="value">${U.fmt(t.due)}</span><span class="hint">الفترة الحالية</span></div><div class="st-card"><span class="label">الرصيد</span><span class="value ${t.remaining<0?'st-red':'st-green'}">${U.fmt(t.remaining)}</span><span class="hint">بعد التسويات</span></div></div>`},
  summary(x,t){const rows=[x.wa?['المياه',x.wa.totalDue,x.wa.paidAmount,x.wa.remaining]:null,x.ma?['الصيانة',x.ma.totalDue,x.ma.paidAmount,x.ma.remaining]:null].filter(Boolean);return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>ملخص الحساب الحالي</h3><span>الديون القديمة المسددة لا تدخل هنا</span></div><div class="st-scroll"><table class="st-current-table"><thead><tr><th>البند</th><th>المستحق</th><th>المدفوع</th><th>الحالة</th></tr></thead><tbody>${rows.map(r=>{const s=this.status(r[3]);return`<tr><td>${r[0]}</td><td class="num due">${U.fmt(r[1])}</td><td class="num paid">${U.fmt(r[2])}</td><td><span class="st-status ${s[0]}">${s[1]}</span></td></tr>`}).join('')}</tbody></table></div></div>`},
  details(x,t){const rows=this.tx(this.selected).map(r=>{const p=r.status==='paid',d=r.status==='due';return`<div class="st-tx"><div class="date">${this.date(r.date)}</div><div><span class="type">${this.type(r.type)}</span></div><div class="desc"><strong>${r.description}</strong><small>${r.notes||''}</small></div><div class="amount ${p?'positive':d?'negative':''}">${p?'+ ':''}${U.fmt(r.amount)}</div><div class="status"><span class="st-status ${p?'paid':d?'due':'closed'}">${p?'مسدد':d?'مستحق':'تعديل'}</span></div></div>`}).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>كشف الحساب المفصل</h3><span>الأحدث أولاً</span></div><div class="st-tx-list">${rows||'<div class="statement-empty"><i class="fas fa-receipt"></i><p>لا توجد معاملات مسجلة</p></div>'}</div><div class="st-note"><i class="fas fa-circle-info"></i> الأحمر = مستحق، الأخضر = مدفوع. المديونيات القديمة المسددة محفوظة للمراجعة ولا تدخل في إجمالي المستحق الحالي.</div></div><div class="st-actions"><button class="btn btn-p" onclick="ApartmentStatement.print()"><i class="fas fa-print"></i> طباعة كشف الحساب</button><button class="btn" onclick="ApartmentStatement.pay()"><i class="fas fa-money-bill-wave"></i> تسجيل دفعة</button></div>`},
- old(x,t){const items=[];(x.d.history||[]).forEach(h=>{const wa=(h.waterSnap?.apartments||[]).find(a=>String(a.number)===String(this.selected)),ma=(h.maintSnap?.apartments||[]).find(a=>String(a.number)===String(this.selected));if(wa||ma){const rem=(wa?Number(wa.remaining)||0:0)+(ma?Number(ma.remaining)||0:0),due=(wa?Number(wa.totalDue)||0:0)+(ma?Number(ma.totalDue)||0:0);items.push({p:h.periodLabel||'فترة سابقة',d:h.closedAt,rem,due})}});const prev=(x.wa?Number(x.wa.previousBalance)||0:0)+(x.ma?Number(x.ma.previousBalance)||0:0);const rows=items.reverse().map(i=>`<div class="st-old-row"><div><div class="old-title">${i.p}</div><div class="old-muted">إغلاق ${this.date(i.d)}</div></div><div><span class="old-muted">استحقاق</span><br><strong>${U.fmt(i.due)}</strong></div><div class="old-amount ${i.rem<0?'st-red':'st-green'}">${U.fmt(Math.abs(i.rem))}</div><div class="old-status"><span class="st-status ${i.rem<0&&prev<0?'due':'closed'}">${i.rem<0&&prev<0?'معلق':'تمت التصفية'}</span></div></div>`).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>المديونيات القديمة</h3><span>المسددة لا تدخل في الإجماليات الحالية</span></div>${rows||'<div class="statement-empty"><i class="fas fa-circle-check"></i><p>لا توجد فترات قديمة مؤرشفة</p></div>'}</div>`},
+ old(x,t){const items=[];(x.d.history||[]).forEach(h=>{const wa=(x.scope==='maintenance'?[]:(h.waterSnap?.apartments||[])).find(a=>String(a.number)===String(x.num)),ma=(x.scope==='water'?[]:(h.maintSnap?.apartments||[])).find(a=>String(a.number)===String(x.num));if(wa||ma){const rem=(wa?Number(wa.remaining)||0:0)+(ma?Number(ma.remaining)||0:0),due=(wa?Number(wa.totalDue)||0:0)+(ma?Number(ma.totalDue)||0:0);items.push({p:h.periodLabel||'فترة سابقة',d:h.closedAt,rem,due})}});const prev=(x.wa?Number(x.wa.previousBalance)||0:0)+(x.ma?Number(x.ma.previousBalance)||0:0);const rows=items.reverse().map(i=>`<div class="st-old-row"><div><div class="old-title">${i.p}</div><div class="old-muted">إغلاق ${this.date(i.d)}</div></div><div><span class="old-muted">استحقاق</span><br><strong>${U.fmt(i.due)}</strong></div><div class="old-amount ${i.rem<0?'st-red':'st-green'}">${U.fmt(Math.abs(i.rem))}</div><div class="old-status"><span class="st-status ${i.rem<0&&prev<0?'due':'closed'}">${i.rem<0&&prev<0?'معلق':'تمت التصفية'}</span></div></div>`).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>المديونيات القديمة</h3><span>المسددة لا تدخل في الإجماليات الحالية</span></div>${rows||'<div class="statement-empty"><i class="fas fa-circle-check"></i><p>لا توجد فترات قديمة مؤرشفة</p></div>'}</div>`},
  async refresh(){await App.calcCurrent()},pay(){const x=this.data(this.selected);if(x?.wa)Water.payModal(x.wa.id);else if(x?.ma)Maint.payModal(x.ma.id)},
- print(){const x=this.data(this.selected),t=this.totals(this.selected),rows=this.tx(this.selected).map(r=>`<tr><td>${this.date(r.date)}</td><td>${this.type(r.type)}</td><td>${r.description}</td><td class="${r.status==='due'?'due':'paid'}">${U.fmt(r.amount)}</td><td>${r.status==='due'?'مستحق':'مسدد'}</td></tr>`).join('');const h=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب ${this.selected}</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#172033}h1{font-size:22px}.cards{display:flex;gap:10px}.card{flex:1;border:1px solid #ddd;padding:12px;border-radius:10px}.v{font-size:18px;font-weight:bold}.red,.due{color:#dc2626}.green,.paid{color:#16a34a}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ddd;padding:8px;font-size:11px;text-align:center}th{background:#f3f4f6}</style></head><body><h1>${x.d.meta.buildingName} — كشف حساب الشقة ${this.selected}</h1><p>الفترة: ${x.d.currentPeriod.label} — ${new Date().toLocaleDateString('ar-EG')}</p><div class="cards"><div class="card">المستحق الآن<div class="v red">${U.fmt(t.outstanding)}</div></div><div class="card">المدفوع<div class="v green">${U.fmt(t.paid)}</div></div><div class="card">الرصيد<div class="v">${U.fmt(t.remaining)}</div></div></div><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`;const u=URL.createObjectURL(new Blob([h],{type:'text/html'})),w=window.open(u,'_blank');if(!w)U.toast('يرجى السماح بالنوافذ المنبثقة','warn');setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ print(){const x=this.data(this.selected),t=this.totals(this.selected),rows=this.tx(this.selected).map(r=>`<tr><td>${this.date(r.date)}</td><td>${this.type(r.type)}</td><td>${r.description}</td><td class="${r.status==='due'?'due':'paid'}">${U.fmt(r.amount)}</td><td>${r.status==='due'?'مستحق':'مسدد'}</td></tr>`).join('');const h=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب ${this.selected}</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#172033}h1{font-size:22px}.cards{display:flex;gap:10px}.card{flex:1;border:1px solid #ddd;padding:12px;border-radius:10px}.v{font-size:18px;font-weight:bold}.red,.due{color:#dc2626}.green,.paid{color:#16a34a}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ddd;padding:8px;font-size:11px;text-align:center}th{background:#f3f4f6}</style></head><body><h1>${x.d.meta.buildingName} — كشف حساب ${this.label(this.selected)}</h1><p>الفترة: ${x.d.currentPeriod.label} — ${new Date().toLocaleDateString('ar-EG')}</p><div class="cards"><div class="card">المستحق الآن<div class="v red">${U.fmt(t.outstanding)}</div></div><div class="card">المدفوع<div class="v green">${U.fmt(t.paid)}</div></div><div class="card">الرصيد<div class="v">${U.fmt(t.remaining)}</div></div></div><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`;const u=URL.createObjectURL(new Blob([h],{type:'text/html'})),w=window.open(u,'_blank');if(!w)U.toast('يرجى السماح بالنوافذ المنبثقة','warn');setTimeout(()=>URL.revokeObjectURL(u),60000)}
 };
 
 // ====== App ======
