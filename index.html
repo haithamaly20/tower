@@ -2087,8 +2087,7 @@ const Unified = {
 </button>
 <script>
 async function clearAppCache() {
-  if (!confirm('سيتم تفريغ كاش المتصفح وإعادة تحميل أحدث نسخة من التطبيق.
-(بياناتك المحفوظة لن تُمسح). هل تريد المتابعة؟')) return;
+  if (!confirm('سيتم تفريغ كاش المتصفح وإعادة تحميل أحدث نسخة من التطبيق. (بياناتك المحفوظة لن تُمسح). هل تريد المتابعة؟')) return;
   try {
     if ('caches' in window) {
       const keys = await caches.keys();
