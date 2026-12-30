@@ -482,13 +482,13 @@ span.bt{display:none}
         </div>
       </div>
       <div id="pg-water" class="page">
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn btn-p" onclick="Exporter.water()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF (المياه)</span></button></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn btn-p" onclick="Exporter.water()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF (المياه)</span></button><button class="btn" onclick="Exporter.itemizedWater()"><i class="fas fa-list-ol"></i><span class="bt"> طباعة تفصيلية (المياه)</span></button></div>
         <div class="dash-grid" id="water-dash"></div>
         <div class="g-card sec" style="margin-bottom:16px"><div class="sec-head"><h2><i class="fas fa-droplet" style="color:var(--water)"></i>سيارات المياه <span class="badge" id="w-trk-cnt">0</span></h2><div class="sec-tools"><button class="btn btn-sm" onclick="Water.addTruckModal()"><i class="fas fa-plus"></i> إضافة</button></div></div><div class="tx-grid" id="w-trk-body"></div><div class="tot-bar"><span style="color:var(--muted)">إجمالي تكلفة السيارات</span><span style="color:var(--water)" id="w-trk-tot">0.00</span></div></div>
         <div class="g-card sec"><div class="sec-head"><h2><i class="fas fa-building" style="color:var(--water)"></i>حساب الشقق <span class="badge" id="w-apt-cnt">0</span></h2><div class="sec-tools"><select class="filter-sel" id="w-filter" onchange="Water.renderTable()"><option value="all">الكل</option><option value="ok">مسدد / له رصيد</option><option value="no">عليه</option></select><button class="btn btn-sm" onclick="Water.addAptModal()"><i class="fas fa-plus"></i> إضافة شقة</button></div></div><div class="apt-grid" id="w-apt-body"></div><div class="apt-summary" id="w-apt-foot"></div></div>
       </div>
       <div id="pg-maintenance" class="page">
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn btn-m" onclick="Exporter.maintenance()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF (الصيانة)</span></button><button class="btn" onclick="SnapFab.maintenanceExpenses()"><i class="fas fa-image"></i><span class="bt"> صورة مصروفات الصيانة</span></button></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn btn-m" onclick="Exporter.maintenance()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF (الصيانة)</span></button><button class="btn" onclick="SnapFab.maintenanceExpenses()"><i class="fas fa-image"></i><span class="bt"> صورة مصروفات الصيانة</span></button><button class="btn" onclick="Exporter.itemizedMaintenance()"><i class="fas fa-list-ol"></i><span class="bt"> طباعة تفصيلية (الصيانة)</span></button></div>
         <div class="dash-grid" id="maint-dash"></div>
         <div class="g-card sec" style="margin-bottom:16px"><div class="sec-head"><h2><i class="fas fa-screwdriver-wrench" style="color:var(--warn)"></i>بنود الصيانة <span class="badge" id="m-item-cnt">0</span></h2><div class="sec-tools"><button class="btn btn-sm btn-m" onclick="Maint.addItemModal()"><i class="fas fa-plus"></i> إضافة بند</button></div></div><div class="tx-grid" id="m-item-body"></div><div class="tot-bar"><span style="color:var(--muted)">إجمالي تكلفة الصيانة</span><span style="color:var(--warn)" id="m-item-tot">0.00</span></div></div>
         <div class="g-card sec" style="margin-bottom:16px"><div class="sec-head"><h2><i class="fas fa-building" style="color:var(--warn)"></i>حساب الشقق <span class="badge" id="m-apt-cnt">0</span></h2><div class="sec-tools"><select class="filter-sel" id="m-filter" onchange="Maint.renderTable()"><option value="all">الكل</option><option value="ok">مسدد / له رصيد</option><option value="no">عليه</option></select><button class="btn btn-sm btn-m" onclick="Maint.addAptModal()"><i class="fas fa-plus"></i> إضافة شقة</button></div></div><div class="apt-grid" id="m-apt-body"></div><div class="apt-summary" id="m-apt-foot"></div></div>
@@ -2399,6 +2399,26 @@ const Exporter = {
       a.map(x=>{ const itc=d.maintenance.items.filter(it=>(it.aptIds||[]).includes(x.id)).length; return '<tr><td><strong>'+x.number+'</strong></td><td>'+itc+'</td><td>'+U.fmt(x.duePeriod)+'</td><td>'+U.fmt(x.previousBalance)+'</td><td>'+U.fmt(x.totalDue)+'</td><td>'+U.fmt(x.paidAmount)+'</td><td>'+U.fmt(x.remaining)+'</td></tr>'; }).join('')+
       '</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+U.fmt(a.reduce((s,x)=>s+x.duePeriod,0))+'</td><td>'+U.fmt(a.reduce((s,x)=>s+x.previousBalance,0))+'</td><td>'+U.fmt(a.reduce((s,x)=>s+x.totalDue,0))+'</td><td>'+U.fmt(tp)+'</td><td>'+U.fmt(tr)+'</td></tr></tfoot></table>';
     this._go('صيانة_'+d.meta.buildingName+'_'+d.currentPeriod.label,this._head(d,'كشف حساب الصيانة')+cards+items+apts);
+  },
+
+  itemizedMaintenance(){
+    const d=DB.get(); if(!d){ U.toast('لا توجد بيانات','warn'); return; }
+    const a=d.maintenance.apartments||[], items=[...(d.maintenance.items||[])].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||'')));
+    const rows=items.length?items.map(it=>{ const names=(it.aptIds||[]).map(id=>{ const ap=a.find(x=>x.id===id); return ap?ap.number:null; }).filter(Boolean); const namesTxt=names.length===a.length?'كل الشقق ('+names.length+')':(names.length?names.join(' / '):'—'); return '<tr><td>'+U.dt(it.date)+'</td><td>'+(it.description||'—')+'</td><td>'+namesTxt+'</td><td>'+U.fmt(it.cost)+'</td></tr>'; }).join(''):'<tr><td colspan="4">لا توجد بنود صيانة</td></tr>';
+    const total=items.reduce((s,it)=>s+(Number(it.cost)||0),0);
+    const tbl='<h3>تفصيل بنود الصيانة — مرتبة بالتاريخ</h3><table><thead><tr><th>التاريخ</th><th>البيان</th><th>الشقق المشتركة</th><th>التكلفة</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td>'+U.fmt(total)+'</td></tr></tfoot></table>';
+    this._go('تفصيل_الصيانة_'+d.meta.buildingName+'_'+d.currentPeriod.label,this._head(d,'تفصيل بنود الصيانة بالتاريخ والشقق المشتركة')+tbl);
+  },
+
+  itemizedWater(){
+    const d=DB.get(); if(!d){ U.toast('لا توجد بيانات','warn'); return; }
+    const trucks=[...(d.water.trucks||[])].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||'')));
+    const waterCount=(d.meta.waterAptNumbers||[]).length;
+    const sharedTxt='كل شقق المياه ('+waterCount+')';
+    const rows=trucks.length?trucks.map(t=>'<tr><td>'+U.dt(t.date)+'</td><td>'+(t.capacity||0)+' م³</td><td>'+sharedTxt+'</td><td>'+U.fmt(t.cost)+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد سيارات مياه</td></tr>';
+    const total=trucks.reduce((s,t)=>s+(Number(t.cost)||0),0);
+    const tbl='<h3>تفصيل سيارات المياه — مرتبة بالتاريخ</h3><table><thead><tr><th>التاريخ</th><th>السعة</th><th>الشقق المشتركة</th><th>التكلفة</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td>'+U.fmt(total)+'</td></tr></tfoot></table>';
+    this._go('تفصيل_المياه_'+d.meta.buildingName+'_'+d.currentPeriod.label,this._head(d,'تفصيل سيارات المياه بالتاريخ')+tbl);
   },
 
   combined(){
