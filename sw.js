@@ -5,7 +5,7 @@
  * Responsibility: PWA offline support for the self-contained application.
  */
 
-const CACHE_NAME = 'tower-maint-v3.3';
+const CACHE_NAME = 'tower-maint-v3.4';
 const ASSETS = [
   './',
   './index.html',

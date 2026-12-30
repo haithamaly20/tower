@@ -2077,7 +2077,36 @@ const Unified = {
       '<table><thead><tr><th>البند</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>'+
       rows.map(r=>'<tr><td>'+r.l+'</td><td>'+U.fmt(r.due)+'</td><td>'+U.fmt(r.paid)+'</td><td>'+U.fmt(r.rem)+'</td></tr>').join('')+
       '</tbody><tfoot><tr><td>الإجمالي</td><td>'+U.fmt(tDue)+'</td><td>'+U.fmt(tPaid)+'</td><td>'+U.fmt(tRem)+'</td></tr></tfoot></table>'+
-      '<script>window.onload=function(){window.print();}<\/script></body></html>';
+      '<script>window.onload=function(){window.print();}<\/script>
+<!-- زر تفريغ كاش المتصفح وتحديث التطبيق -->
+<button id="clearCacheFab" onclick="clearAppCache()" title="تفريغ كاش المتصفح وتحديث التطبيق"
+  style="position:fixed;bottom:18px;left:18px;z-index:9999;display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border:none;border-radius:20px;background:#ef4444;color:#fff;font-family:inherit;
+  font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+  <i class="fas fa-broom"></i><span>تفريغ الكاش</span>
+</button>
+<script>
+async function clearAppCache() {
+  if (!confirm('سيتم تفريغ كاش المتصفح وإعادة تحميل أحدث نسخة من التطبيق.
+(بياناتك المحفوظة لن تُمسح). هل تريد المتابعة؟')) return;
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    alert('تم تفريغ الكاش بنجاح، سيتم الآن إعادة تحميل الصفحة.');
+    window.location.href = window.location.pathname + '?v=' + Date.now();
+  } catch (err) {
+    alert('حدث خطأ أثناء تفريغ الكاش: ' + err.message);
+  }
+}
+</script>
+
+</body></html>';
     const _blob1 = new Blob([_html1], {type:'text/html'});
     const _burl1 = URL.createObjectURL(_blob1);
     const w = window.open(_burl1, '_blank');
